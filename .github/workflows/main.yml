@@ -13,11 +13,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Auto-extract project ZIP if uploaded zipped
+      - name: Auto-extract project ZIP and HTML
         run: |
-          if [ ! -f "settings.gradle" ] && [ -f "buildexa-pro-android-api36.zip" ]; then
-            unzip -o buildexa-pro-android-api36.zip
+          if [ ! -f "settings.gradle" ]; then
+            for z in *api36*.zip; do
+              if [ -f "$z" ]; then
+                echo "Extracting $z..."
+                unzip -o "$z"
+                break
+              fi
+            done
           fi
+
+          if [ ! -f "settings.gradle" ]; then
+            echo "ERROR: settings.gradle haikupatikana! Hakikisha umepakia buildexa-pro-android-api36.zip kwenye tab ya Code."
+            ls -la
+            exit 1
+          fi
+
+          mkdir -p app/src/main/assets
+          if [ -f "index.html" ]; then
+            cp -f index.html app/src/main/assets/index.html
+            echo "Copied root index.html into app/src/main/assets/index.html"
+          else
+            for hz in *buildexa_pro*.zip; do
+              if [ -f "$hz" ]; then
+                unzip -o -j "$hz" "*index.html" -d app/src/main/assets/ || true
+                echo "Extracted index.html from $hz"
+                break
+              fi
+            done
+          fi
+          ls -la app/src/main/assets/
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
