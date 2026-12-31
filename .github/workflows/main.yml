@@ -25,16 +25,15 @@ jobs:
             done
           fi
 
-          if [ ! -f "settings.gradle" ]; then
-            echo "ERROR: settings.gradle haikupatikana! Hakikisha umepakia buildexa-pro-android-api36.zip kwenye tab ya Code."
-            ls -la
-            exit 1
+          SUB=$(find . -maxdepth 2 -name "settings.gradle" -printf "%h\n" | head -n 1)
+          if [ -n "$SUB" ] && [ "$SUB" != "." ]; then
+            echo "Moving project files from $SUB to root..."
+            cp -rf "$SUB"/* .
           fi
 
           mkdir -p app/src/main/assets
           if [ -f "index.html" ]; then
             cp -f index.html app/src/main/assets/index.html
-            echo "Copied root index.html into app/src/main/assets/index.html"
           else
             for hz in *buildexa_pro*.zip; do
               if [ -f "$hz" ]; then
@@ -44,7 +43,7 @@ jobs:
               fi
             done
           fi
-          ls -la app/src/main/assets/
+          ls -la settings.gradle app/src/main/assets/
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
